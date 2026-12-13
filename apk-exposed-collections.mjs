@@ -4,7 +4,10 @@
 //
 // It harvests candidate collection names FROM THE APK's JS bundle, adds the
 // known mcash collections, then probes each (read-only, limit 1) and prints a
-// table of exposed vs blocked.
+// table of which collections an anonymous outsider can read + their fields.
+//
+// This script answers "WHICH collections are exposed", not "how many records":
+// record counts / scale are demonstrated by apk-to-firestore-poc.mjs.
 //
 // SAFETY: QA only (refuses prod). Read-only. Prints field NAMES, not values.
 //
@@ -37,17 +40,14 @@ function discoverApk() {
     found = readdirSync(APKS_DIR)
       .filter((n) => n.toLowerCase().endsWith('.apk'))
       .map((n) => join(APKS_DIR, n))
-      .sort();
+      .map((p) => ({ p, mtime: statSync(p).mtimeMs }))
+      .sort((a, b) => b.mtime - a.mtime); // newest first
   } catch { /* apks/ may not exist yet */ }
   if (found.length === 0) return null;
-  if (found.length > 1) {
-    console.error(`Multiple APKs in ${APKS_DIR}:`);
-    for (const f of found) console.error(`  - ${f}`);
-    console.error('Pick one with --apk=/path/to/app.apk');
-    process.exit(2);
-  }
-  console.log(`Using APK from apks/: ${found[0]}`);
-  return found[0];
+  const pick = found[0].p;
+  if (found.length > 1) console.log(`Found ${found.length} APKs in apks/ — using the most recent.`);
+  console.log(`Using APK from apks/: ${pick}`);
+  return pick;
 }
 const APK = discoverApk();
 const ALLOW_NONQA = !!args['allow-nonqa'];
@@ -127,6 +127,9 @@ try {
   const app = initializeApp(cfg); const db = getFirestore(app);
   await signInAnonymously(getAuth(app));
 
+  // Only need to know whether an anonymous outsider can LIST the collection and
+  // what its fields are — limit(1) answers that (it's still a `list` read).
+  // Scale / record counts are the job of apk-to-firestore-poc.mjs, not this one.
   const exposed = [];
   for (const name of candidates) {
     try {

@@ -33,8 +33,9 @@ their own build:
 cp /path/to/mcash-qa.apk apks/
 ```
 
-The APK-based scripts auto-discover a single `*.apk` in `apks/`. If you keep
-several there (or the file is elsewhere), point to one explicitly with `--apk=`.
+The APK-based scripts auto-discover `apks/*.apk`. If several are present they
+use the **most recently added** one. Override with `--apk=` to target a
+specific file (or one outside `apks/`).
 
 ---
 
