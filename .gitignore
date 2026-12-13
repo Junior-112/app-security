@@ -1,0 +1,9 @@
+# APK builds are supplied by each tester — never commit them.
+apks/*
+!apks/.gitkeep
+
+# Generated PoC reports contain real customer PII — keep local / in the ticket.
+reports/*
+!reports/.gitkeep
+
+node_modules/

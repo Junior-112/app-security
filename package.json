@@ -1,0 +1,10 @@
+{
+  "name": "mcash-security-poc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone security PoCs for mcash (QA only). Not part of the app.",
+  "dependencies": {
+    "firebase": "^12.8.0"
+  }
+}
